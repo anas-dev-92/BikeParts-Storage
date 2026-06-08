@@ -1,0 +1,44 @@
+{
+  "name": "bikeparts-storage",
+  "version": "0.1.0",
+  "description": "Desktop app for bike-parts storage, purchases and sales",
+  "main": "electron/main.js",
+  "scripts": {
+    "postinstall": "electron-rebuild -f -w better-sqlite3",
+    "dev:renderer": "vite",
+    "dev:electron": "electron .",
+    "dev": "concurrently -k -n vite,electron -c blue,green \"npm run dev:renderer\" \"wait-on tcp:5173 && npm run dev:electron\"",
+    "build:renderer": "vite build",
+    "build": "npm run build:renderer && electron-builder",
+    "start": "electron ."
+  },
+  "build": {
+    "appId": "com.local.bikeparts",
+    "productName": "BikeParts Storage",
+    "files": [
+      "electron/**/*",
+      "renderer/dist/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": "nsis"
+    }
+  },
+  "dependencies": {
+    "better-sqlite3": "^12.2.0",
+    "cors": "^2.8.5",
+    "express": "^4.21.0"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "^3.7.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "concurrently": "^9.1.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.28.0",
+    "vite": "^6.0.5",
+    "wait-on": "^8.0.1"
+  }
+}
