@@ -1,29 +1,34 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
-import { kip } from '../format.js';
+import { kip, localDate, partOption } from '../format.js';
 import { printReceipt } from '../receipt.js';
+import Combobox from '../components/Combobox.jsx';
 
-const today = () => new Date().toISOString().slice(0, 10);
+const emptyItem = () => ({ part_id: '', qty: 1, unit_cost: 0 });
 
 export default function Purchases({ user }) {
   const [rows, setRows] = useState([]);
   const [parts, setParts] = useState([]);
-  const [head, setHead] = useState({ supplier: '', doc_date: today(), notes: '' });
-  const [items, setItems] = useState([{ part_id: '', qty: 1, unit_cost: 0 }]);
+  const [head, setHead] = useState({ supplier: '', doc_date: localDate(), notes: '' });
+  const [items, setItems] = useState([emptyItem()]);
   const [err, setErr] = useState('');
   const [openId, setOpenId] = useState(null);
   const [openDoc, setOpenDoc] = useState(null);
 
   async function load() {
-    setRows(await api.get('/api/purchases'));
-    setParts(await api.get('/api/parts'));
+    const [purchaseRows, partRows] = await Promise.all([
+      api.get('/api/purchases'), api.get('/api/parts')
+    ]);
+    setRows(purchaseRows); setParts(partRows);
   }
   useEffect(() => { load(); }, []);
+
+  const partOptions = useMemo(() => parts.map(partOption), [parts]);
 
   function setItem(i, patch) {
     setItems(items.map((it, idx) => idx === i ? { ...it, ...patch } : it));
   }
-  function addRow() { setItems([...items, { part_id: '', qty: 1, unit_cost: 0 }]); }
+  function addRow() { setItems([...items, emptyItem()]); }
   function delRow(i) { setItems(items.filter((_, idx) => idx !== i)); }
 
   const total = items.reduce((s, i) => s + Number(i.qty || 0) * Number(i.unit_cost || 0), 0);
@@ -31,15 +36,19 @@ export default function Purchases({ user }) {
   async function submit(e) {
     e.preventDefault();
     setErr('');
+    if (items.some(i => !i.part_id)) {
+      setErr('Every line needs a part — pick one or remove the line with ✕.');
+      return;
+    }
     try {
       await api.post('/api/purchases', {
         ...head,
-        items: items.filter(i => i.part_id).map(i => ({
+        items: items.map(i => ({
           part_id: Number(i.part_id), qty: Number(i.qty), unit_cost: Number(i.unit_cost)
         }))
       });
-      setHead({ supplier: '', doc_date: today(), notes: '' });
-      setItems([{ part_id: '', qty: 1, unit_cost: 0 }]);
+      setHead({ supplier: '', doc_date: localDate(), notes: '' });
+      setItems([emptyItem()]);
       load();
     } catch (e) { setErr(e.message); }
   }
@@ -67,28 +76,33 @@ export default function Purchases({ user }) {
             <div style={{ flex: 2 }}><label>Notes</label><input value={head.notes} onChange={e => setHead({...head, notes: e.target.value})} /></div>
           </div>
 
-          <table style={{ marginTop: 12 }}>
-            <thead><tr><th>Part</th><th className="right">Qty</th><th className="right">Unit cost</th><th className="right">Line total</th><th></th></tr></thead>
-            <tbody>
-              {items.map((it, i) => (
-                <tr key={i}>
-                  <td>
-                    <select value={it.part_id} onChange={e => setItem(i, { part_id: e.target.value })} required>
-                      <option value="">— select part —</option>
-                      {parts.map(p => <option key={p.part_id} value={p.part_id}>{p.sku} — {p.name}{p.name_lao ? ` / ${p.name_lao}` : ''}</option>)}
-                    </select>
-                  </td>
-                  <td className="right"><input type="number" step="0.01" value={it.qty} onChange={e => setItem(i, { qty: e.target.value })} /></td>
-                  <td className="right"><input type="number" step="0.01" value={it.unit_cost} onChange={e => setItem(i, { unit_cost: e.target.value })} /></td>
-                  <td className="right">{kip(Number(it.qty || 0) * Number(it.unit_cost || 0))}</td>
-                  <td className="right"><button type="button" className="secondary" onClick={() => delRow(i)} disabled={items.length === 1}>x</button></td>
-                </tr>
-              ))}
-            </tbody>
-            <tfoot>
-              <tr><td colSpan={3} className="right"><b>Total</b></td><td className="right"><b>{kip(total)}</b></td><td></td></tr>
-            </tfoot>
-          </table>
+          <div className="table-wrap">
+            <table style={{ marginTop: 12 }}>
+              <thead><tr><th style={{ width: '45%' }}>Part</th><th className="right">Qty</th><th className="right">Unit cost</th><th className="right">Line total</th><th></th></tr></thead>
+              <tbody>
+                {items.map((it, i) => (
+                  <tr key={i}>
+                    <td>
+                      <Combobox
+                        options={partOptions}
+                        value={it.part_id}
+                        onChange={v => setItem(i, { part_id: v })}
+                        placeholder="Type SKU or name…"
+                        required
+                      />
+                    </td>
+                    <td className="right"><input type="number" step="0.01" min="0.01" value={it.qty} onChange={e => setItem(i, { qty: e.target.value })} /></td>
+                    <td className="right"><input type="number" step="0.01" min="0" value={it.unit_cost} onChange={e => setItem(i, { unit_cost: e.target.value })} /></td>
+                    <td className="right">{kip(Number(it.qty || 0) * Number(it.unit_cost || 0))}</td>
+                    <td className="right"><button type="button" className="secondary" onClick={() => delRow(i)} disabled={items.length === 1}>✕</button></td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr><td colSpan={3} className="right"><b>Total</b></td><td className="right"><b>{kip(total)}</b></td><td></td></tr>
+              </tfoot>
+            </table>
+          </div>
 
           <div style={{ marginTop: 8 }}>
             <button type="button" className="secondary" onClick={addRow}>+ Add line</button>
@@ -99,6 +113,7 @@ export default function Purchases({ user }) {
       </div>
 
       <div className="card">
+        <div className="table-wrap">
         <table>
           <thead><tr><th>ID</th><th>Date</th><th>Supplier</th><th className="right">Total</th><th>Notes</th><th></th></tr></thead>
           <tbody>
@@ -118,14 +133,19 @@ export default function Purchases({ user }) {
             {rows.length === 0 && <tr><td colSpan={6} className="muted">No purchases yet.</td></tr>}
           </tbody>
         </table>
+        </div>
       </div>
 
       {openDoc && (
         <div className="card">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+          <div className="card-head">
             <h3 style={{ marginTop: 0 }}>Purchase #{openDoc.id} — {openDoc.supplier} — {openDoc.doc_date}</h3>
-            <button className="secondary" onClick={() => printReceipt({ kind: 'purchase', doc: openDoc })}>🖨 Print</button>
+            <div className="btn-row">
+              <button className="secondary" onClick={() => printReceipt({ kind: 'purchase', doc: openDoc })}>🖨 Print</button>
+              <button className="secondary" onClick={() => { setOpenId(null); setOpenDoc(null); }}>Close</button>
+            </div>
           </div>
+          <div className="table-wrap">
           <table>
             <thead><tr><th>SKU</th><th>Part</th><th>Lao name</th><th className="right">Qty</th><th className="right">Unit cost</th><th className="right">Line total</th></tr></thead>
             <tbody>
@@ -139,6 +159,7 @@ export default function Purchases({ user }) {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
       )}
     </>

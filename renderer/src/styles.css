@@ -57,8 +57,11 @@ tr:hover td { background: #fafbfc; }
 }
 .tag.low { background: #fee2e2; color: #b91c1c; }
 .tag.ok  { background: #dcfce7; color: #166534; }
+.tag.part   { background: #fef3c7; color: #92400e; }
+.tag.unpaid { background: #e0e7ff; color: #3730a3; }
+.tag.refund { background: #ede9fe; color: #5b21b6; }
 
-.kpi { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+.kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
 .kpi .card { text-align: center; }
 .kpi .card .label { font-size: 11px; color: #5a6478; text-transform: uppercase; }
 .kpi .card .value { font-size: 24px; font-weight: 700; margin-top: 4px; }
@@ -66,3 +69,53 @@ tr:hover td { background: #fafbfc; }
 .right { text-align: right; }
 .muted { color: #5a6478; }
 .err { color: #b91c1c; font-size: 12px; }
+
+/* Searchable select (Combobox component). The list is position:fixed (set
+   inline from the input's rect) so scrollable table wrappers can't clip it. */
+.combo { position: relative; }
+.combo-list {
+  position: fixed; z-index: 30;
+  background: #fff; border: 1px solid #d4d8e1; border-radius: 6px;
+  max-height: 240px; overflow: auto; box-shadow: 0 6px 16px rgba(0,0,0,0.12);
+  min-width: 220px;
+}
+.combo-item { padding: 7px 10px; cursor: pointer; display: flex; justify-content: space-between; gap: 8px; }
+.combo-item.hi { background: #eef4ff; }
+.combo-item.sel { font-weight: 600; }
+.combo-item.create { color: #2563eb; }
+.combo-hint { color: #5a6478; font-size: 11px; white-space: nowrap; }
+
+/* Report tabs */
+.tabs { display: flex; gap: 6px; border-bottom: 1px solid #eaecf0; padding-bottom: 8px; flex-wrap: wrap; }
+.tabs .tab {
+  background: #e5e7ec; color: #1d2330; border-radius: 6px 6px 0 0;
+}
+.tabs .tab.active { background: #3b82f6; color: #fff; }
+
+h4 { margin: 16px 0 8px; font-size: 13px; text-transform: uppercase; color: #5a6478; }
+
+/* Wide tables scroll inside their card instead of stretching the page */
+.table-wrap { overflow-x: auto; }
+.table-wrap table { min-width: 560px; }
+
+/* Card header: title left, action buttons right, wrapping on narrow screens */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+
+/* Narrow screens: sidebar becomes a wrapping top bar */
+@media (max-width: 900px) {
+  .layout { flex-direction: column; height: auto; min-height: 100vh; }
+  .sidebar {
+    width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center;
+    gap: 2px; padding: 8px; position: static;
+  }
+  .sidebar h1 { flex-basis: 100%; margin: 2px 8px 6px; }
+  .sidebar a { border-left: none; border-radius: 6px; padding: 6px 10px; }
+  .sidebar .userbox { padding: 4px 8px !important; display: flex; align-items: center; gap: 8px; }
+  .sidebar .userbox button { margin-top: 0 !important; width: auto !important; }
+  .content { padding: 12px; }
+  .content h2 { font-size: 18px; }
+  .kpi { grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); }
+  .kpi .card .value { font-size: 18px; }
+  th, td { padding: 6px 8px; }
+}

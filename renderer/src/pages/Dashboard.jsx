@@ -41,10 +41,13 @@ export default function Dashboard({ user }) {
       </div>
       {summary && (
         <div className="kpi">
-          <div className="card"><div className="label">Parts</div><div className="value">{summary.parts}</div></div>
-          <div className="card"><div className="label">Low stock</div><div className="value">{summary.lowStock}</div></div>
-          <div className="card"><div className="label">Purchases (MTD)</div><div className="value">{kip(summary.purchasesMtd)}</div></div>
+          <div className="card"><div className="label">Sales today</div><div className="value">{kip(summary.salesToday)}</div></div>
           <div className="card"><div className="label">Sales (MTD)</div><div className="value">{kip(summary.salesMtd)}</div></div>
+          <div className="card"><div className="label">Purchases (MTD)</div><div className="value">{kip(summary.purchasesMtd)}</div></div>
+          <div className="card"><div className="label">Customers owing</div><div className="value">{kip(summary.outstanding)}</div></div>
+          <div className="card"><div className="label">Overdue</div>
+            <div className="value" style={summary.overdue > 0 ? { color: '#b91c1c' } : undefined}>{kip(summary.overdue)}</div></div>
+          <div className="card"><div className="label">Parts / low stock</div><div className="value">{summary.parts} / {summary.lowStock}</div></div>
         </div>
       )}
       <div className="card">

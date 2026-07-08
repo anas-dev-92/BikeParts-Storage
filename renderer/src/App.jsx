@@ -7,7 +7,12 @@ import Parts from './pages/Parts.jsx';
 import Movements from './pages/Movements.jsx';
 import Purchases from './pages/Purchases.jsx';
 import Sales from './pages/Sales.jsx';
+import Invoices from './pages/Invoices.jsx';
+import Returns from './pages/Returns.jsx';
+import Customers from './pages/Customers.jsx';
+import Reports from './pages/Reports.jsx';
 import Users from './pages/Users.jsx';
+import Settings from './pages/Settings.jsx';
 import ChangePassword from './pages/ChangePassword.jsx';
 
 export default function App() {
@@ -51,10 +56,15 @@ function Shell({ user, onLogout }) {
         <NavLink to="/movements">Stock movements</NavLink>
         <NavLink to="/purchases">Purchases (Buy)</NavLink>
         <NavLink to="/sales">Sales (Sell)</NavLink>
+        <NavLink to="/invoices">Invoices</NavLink>
+        <NavLink to="/returns">Returns</NavLink>
+        <NavLink to="/customers">Customers</NavLink>
+        <NavLink to="/reports">Reports</NavLink>
         <div style={{ flex: 1 }} />
         {user.role === 'admin' && <NavLink to="/users">Users</NavLink>}
+        {user.role === 'admin' && <NavLink to="/settings">Settings</NavLink>}
         <NavLink to="/change-password">Change password</NavLink>
-        <div style={{ padding: '10px 16px', fontSize: 12, color: '#9aa3b2' }}>
+        <div className="userbox" style={{ padding: '10px 16px', fontSize: 12, color: '#9aa3b2' }}>
           <div><b>{user.display_name || user.username}</b></div>
           <div style={{ fontSize: 11 }}>{user.role}</div>
           <button className="secondary" onClick={logout} style={{ marginTop: 8, width: '100%' }}>Sign out</button>
@@ -68,7 +78,12 @@ function Shell({ user, onLogout }) {
           <Route path="/movements" element={<Movements />} />
           <Route path="/purchases" element={<Purchases user={user} />} />
           <Route path="/sales" element={<Sales user={user} />} />
+          <Route path="/invoices" element={<Invoices user={user} />} />
+          <Route path="/returns" element={<Returns user={user} />} />
+          <Route path="/customers" element={<Customers user={user} />} />
+          <Route path="/reports" element={<Reports />} />
           {user.role === 'admin' && <Route path="/users" element={<Users currentUser={user} />} />}
+          {user.role === 'admin' && <Route path="/settings" element={<Settings />} />}
           <Route path="/change-password" element={<ChangePassword />} />
           <Route path="*" element={<Navigate to="/dashboard" replace />} />
         </Routes>

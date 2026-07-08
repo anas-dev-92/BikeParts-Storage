@@ -29,7 +29,9 @@ async function request(method, path, body) {
     body: body ? JSON.stringify(body) : undefined
   });
   const txt = await res.text();
-  const data = txt ? JSON.parse(txt) : null;
+  let data = null;
+  try { data = txt ? JSON.parse(txt) : null; }
+  catch { data = { error: txt.slice(0, 200) }; } // non-JSON body (e.g. an unexpected 500)
   if (res.status === 401) {
     setToken('');
     window.dispatchEvent(new Event('bikeparts:unauthorized'));
